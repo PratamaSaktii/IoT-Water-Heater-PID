@@ -1,212 +1,216 @@
 <!doctype html>
 <html lang="id">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101820">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffffff">
 <title>PID Water Heater — IoT Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <style>
-:root{color-scheme:dark;--bg:#0b1118;--panel:#131e29;--panel2:#1a2936;--text:#edf4fb;--muted:#9eb0c0;--line:#2a3b4a;--blue:#61b7ff;--green:#35d39a;--red:#ff727c;--amber:#ffc66d}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#152535 0,#0b1118 60%);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--text)}
-main{max-width:1120px;margin:auto;padding:24px 16px 48px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:20px}.eyebrow{font-size:.76rem;color:var(--blue);font-weight:800;letter-spacing:.12em;text-transform:uppercase}.top h1{font-size:clamp(1.45rem,3vw,2.2rem);margin:5px 0}.sub{color:var(--muted);margin:0}.pill{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--line);border-radius:999px;font-size:.85rem;color:var(--muted);white-space:nowrap}.dot{width:8px;height:8px;border-radius:50%;background:#778796}.pill.ok .dot{background:var(--green);box-shadow:0 0 12px #35d39a77}.pill.bad .dot{background:var(--red)}
-.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.card{background:linear-gradient(145deg,#172430,#111a23);border:1px solid var(--line);border-radius:16px;padding:17px;min-width:0}.label{color:var(--muted);font-size:.85rem}.metric{font-size:clamp(1.55rem,4vw,2.2rem);font-weight:750;letter-spacing:-.04em;margin:10px 0 4px;overflow-wrap:anywhere}.unit{font-size:.95rem;color:var(--muted);font-weight:500}.hint{font-size:.78rem;color:var(--muted)}.section{margin-top:14px}.section h2{font-size:1.05rem;margin:0 0 13px}.two{display:grid;grid-template-columns:1.2fr 1fr;gap:12px}.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.btn{border:0;border-radius:11px;padding:12px 14px;font-weight:750;cursor:pointer;font-size:.92rem}.btn:disabled{opacity:.4;cursor:not-allowed}.on{background:#176b48;color:white}.off{background:#8c3038;color:white}.secondary{background:#233646;color:#e9f4ff;border:1px solid #355064}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.field{display:flex;flex-direction:column;gap:6px}.field label{font-size:.8rem;color:var(--muted)}input{min-width:0;width:100%;background:#0b141c;color:var(--text);border:1px solid #354959;border-radius:9px;padding:11px;font:inherit}input:focus{outline:2px solid #61b7ff66;border-color:var(--blue)}.full{grid-column:1/-1}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.statusline{font-size:.85rem;color:var(--muted);line-height:1.6}.log{height:140px;overflow:auto;background:#091017;border:1px solid var(--line);border-radius:10px;padding:10px;font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;color:#bfd1df;white-space:pre-wrap;overflow-wrap:anywhere}.note{font-size:.8rem;color:var(--muted);line-height:1.55}.warn{border-color:#66502c;background:#251e13}.warn strong{color:var(--amber)}.bar{height:8px;background:#293846;border-radius:999px;overflow:hidden;margin-top:12px}.bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,#61b7ff,#35d39a);transition:width .2s}.footer{margin-top:20px;color:var(--muted);font-size:.78rem;text-align:center}
-@media(max-width:780px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}}
-@media(max-width:420px){main{padding:16px 10px 32px}.card{padding:13px}.metric{font-size:1.6rem}}
+:root{color-scheme:light;--bg:#f6f8fb;--card:#fff;--text:#172033;--muted:#667085;--line:#e4e8ef;--blue:#2563eb;--green:#16845b;--red:#c2414b;--amber:#b7791f;--soft:#f8fafc;--shadow:0 4px 18px #1720330a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1280px;margin:auto;padding:26px 20px 40px}.top{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:22px}.eyebrow{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);font-weight:800}.top h1{margin:4px 0;font-size:clamp(24px,3vw,32px);letter-spacing:-.04em}.sub{margin:0;color:var(--muted)}.pill{display:inline-flex;align-items:center;gap:9px;padding:9px 13px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--muted);font-size:12px;font-weight:700;white-space:nowrap}.dot{width:8px;height:8px;border-radius:50%;background:#98a2b3}.pill.ok .dot{background:#16a36a}.pill.bad .dot{background:#d14343}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow);min-width:0}.section{margin-top:14px}.card h2{font-size:15px;margin:0 0 14px;letter-spacing:-.015em}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.two{display:grid;grid-template-columns:1.25fr 1fr;gap:14px}.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.label{color:var(--muted);font-size:12px;font-weight:650}.metric{font-size:clamp(25px,3vw,34px);font-weight:800;letter-spacing:-.045em;margin:8px 0 2px;overflow-wrap:anywhere}.unit{font-size:14px;color:var(--muted);font-weight:600}.hint{font-size:12px;color:var(--muted)}.formgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:6px;min-width:0}.field label{font-size:12px;color:var(--muted);font-weight:700}.field input{width:100%;min-width:0;background:#fff;color:var(--text);border:1px solid #d7dde7;border-radius:10px;padding:10px 11px;font:inherit}.field input:focus{outline:3px solid #2563eb1c;border-color:#7ba5ff}.field input:disabled{background:#f3f5f8;color:#667085}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.btn{border:1px solid transparent;border-radius:10px;padding:10px 13px;font:inherit;font-size:13px;font-weight:750;cursor:pointer;transition:.15s}.btn:hover:not(:disabled){filter:brightness(.97);transform:translateY(-1px)}.btn:disabled{opacity:.45;cursor:not-allowed}.primary{background:var(--blue);color:#fff}.green{background:var(--green);color:#fff}.red{background:var(--red);color:#fff}.secondary{background:#fff;color:#344054;border-color:#d7dde7}.soft{background:#f1f5f9;color:#344054;border-color:#e2e8f0}.full{grid-column:1/-1}.note{font-size:12px;color:var(--muted);line-height:1.55;margin:12px 0 0}.statusline{font-size:13px;color:var(--muted);line-height:1.9}.statusline b{color:var(--text);font-weight:700}.bar{height:8px;background:#edf0f5;border-radius:99px;overflow:hidden;margin-top:12px}.bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,#60a5fa,#16a36a);transition:width .2s}.log{height:190px;overflow:auto;background:#fbfcfe;border:1px solid var(--line);border-radius:10px;padding:11px;font:12px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;color:#475467;white-space:pre-wrap;overflow-wrap:anywhere}.state{display:inline-flex;align-items:center;border-radius:99px;padding:4px 8px;font-size:11px;font-weight:800;background:#f2f4f7;color:#667085}.state.on{background:#e8f7ef;color:#147448}.state.off{background:#fff0f0;color:#b4232f}.pending{color:#9a6700;background:#fff7e6;border:1px solid #f4d9a2;border-radius:9px;padding:9px 10px;font-size:12px;margin-top:10px}.okmsg{color:#147448}.chartbox{height:250px;position:relative}.mini{border:1px solid var(--line);background:var(--soft);border-radius:12px;padding:12px}.mini b{display:block;font-size:20px;margin-top:4px;overflow-wrap:anywhere}.footer{text-align:center;color:#98a2b3;font-size:11px;margin-top:20px}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:1fr}.formgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.top{align-items:flex-start;flex-direction:column}}
+@media(max-width:520px){main{padding:16px 10px 28px}.grid,.formgrid,.three{grid-template-columns:1fr}.card{padding:14px}.top h1{font-size:25px}.chartbox{height:220px}}
+
+html,body{height:100%;overflow:hidden}body{min-height:100dvh}main{height:100dvh;max-width:1440px;margin:0 auto;padding:12px 18px 10px;display:flex;flex-direction:column;gap:10px;overflow:hidden}.top{flex:0 0 auto;margin-bottom:0;gap:12px}.top h1{font-size:clamp(21px,2.4vw,29px)}.sub{font-size:12px}.tabs{display:flex;gap:8px;flex:0 0 auto;overflow-x:auto;padding:2px 0}.tab{white-space:nowrap;border:1px solid var(--line);background:#fff;color:#475467;border-radius:10px;padding:8px 14px;font:inherit;font-size:12px;font-weight:750;cursor:pointer}.tab.active{background:#2563eb;color:#fff;border-color:#2563eb}.page{display:none;min-height:0;flex:1 1 auto;overflow:auto;overscroll-behavior:contain;padding:1px 2px 8px}.page.active{display:block}.page>.section:first-child{margin-top:0}.page .section{margin-top:10px}.card{padding:14px;border-radius:13px}.card h2{margin-bottom:10px}.grid,.two{gap:10px}.metric{margin:4px 0 0;font-size:clamp(22px,2.5vw,32px)}.hint,.label{font-size:11px}.note{font-size:11px;margin-top:8px}.formgrid{gap:9px}.field{gap:4px}.field input{padding:8px 9px}.btn{padding:9px 10px}.chartbox{height:clamp(180px,30vh,300px)}.log{height:clamp(120px,24vh,220px)}.footer{margin-top:10px}
+@media(max-width:700px){main{padding:8px 8px 6px;gap:7px}.top{flex-direction:row;align-items:center}.top h1{font-size:21px}.eyebrow{font-size:9px}.sub{font-size:10px;max-width:240px}.pill{padding:6px 8px;font-size:10px;gap:5px}.tabs{gap:5px}.tab{padding:8px 10px;font-size:11px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:1fr}.formgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.three{grid-template-columns:repeat(3,minmax(0,1fr))}.card{padding:11px}.metric{font-size:24px}.statusline{font-size:12px;line-height:1.7}.note{font-size:10px}.chartbox{height:210px}.page{padding-bottom:12px}.footer{font-size:9px}}
+@media(max-height:700px) and (min-width:701px){main{padding-top:7px;padding-bottom:5px;gap:6px}.card{padding:10px}.section{margin-top:8px}.chartbox{height:190px}.note{margin-top:6px}}
 </style>
 </head>
-<body>
-<main>
-  <header class="top">
-    <div><div class="eyebrow">Application Layer · ESP32 + MQTT-over-WSS</div><h1>PID Water Heater</h1><p class="sub">Monitoring suhu dan kendali jarak jauh</p></div>
-    <div id="overall" class="pill"><span class="dot"></span><span id="overallText">Belum terhubung</span></div>
-  </header>
+<body><main>
+<header class="top"><div><div class="eyebrow">Application Layer · ESP32 · MQTT over WSS</div><h1>PID Water Heater</h1><p class="sub">Monitoring suhu LM35 dan kendali parameter PID melalui broker IoT</p></div><div id="overall" class="pill bad"><span class="dot"></span><span id="overallText">Belum terhubung</span></div></header>
 
-  <section class="card section">
-    <h2>Konfigurasi koneksi</h2>
-    <div class="formgrid">
-      <div class="field"><label for="host">Broker host</label><input id="host" value="iotku.org" autocomplete="off"></div>
-      <div class="field"><label for="port">Port WSS</label><input id="port" type="number" value="443" min="1" max="65535"></div>
-      <div class="field"><label for="passkey">Passkey broker</label><input id="passkey" type="password" placeholder="Masukkan passkey alat" autocomplete="new-password"></div>
-      <div class="field"><label for="deviceNo">Nomor urut perintah awal</label><input id="deviceNo" type="number" value="1" min="1"></div>
-      <div class="row full"><button id="connectBtn" class="btn on">Hubungkan</button><button id="disconnectBtn" class="btn secondary" disabled>Putuskan</button></div>
-    </div>
-    <p class="note">Dashboard memakai ID telemetri <b>00848</b> dan ID perintah <b>00849</b>. Passkey tidak disimpan dalam file ini. Pada GitHub Pages, koneksi langsung dari browser tetap dapat dilihat oleh pemilik browser melalui DevTools; gunakan hanya pada broker yang memang mengizinkan akses browser.</p>
-  </section>
-
-  <section class="grid section">
-    <article class="card"><div class="label">Suhu aktual · LM35</div><div class="metric"><span id="suhu">—</span> <span class="unit">°C</span></div><div class="hint">Pembacaan sensor terakhir</div></article>
-    <article class="card"><div class="label">Setpoint</div><div class="metric"><span id="sp">—</span> <span class="unit">°C</span></div><div class="hint">Target kendali PID</div></article>
-    <article class="card"><div class="label">Error</div><div class="metric"><span id="err">—</span> <span class="unit">°C</span></div><div class="hint">Setpoint − suhu aktual (sesuai firmware)</div></article>
-    <article class="card"><div class="label">Output PID</div><div class="metric"><span id="out">—</span></div><div class="hint">Nilai keluaran firmware</div></article>
-  </section>
-
-  <section class="two section">
-    <article class="card">
-      <h2>Kendali alat</h2>
-      <div class="row" style="margin-bottom:12px"><div class="statusline">Status pemanas: <b id="powerStatus">Belum diketahui</b><br>Telemetri terakhir: <span id="lastSeen">—</span></div></div>
-      <div class="controls"><button id="powerOn" class="btn on" disabled>NYALAKAN</button><button id="powerOff" class="btn off" disabled>MATIKAN</button></div>
-      <div class="section"><div class="field"><label for="setpoint">Setpoint baru (30–99 °C)</label><input id="setpoint" type="number" min="30" max="99" step="0.1" value="40"></div><button id="setSp" class="btn secondary section" disabled>Kirim setpoint</button></div>
-      <p class="note">Perintah dikirim ke ID 00849. Tunggu ACK/NACK dari ESP32; setpoint yang aktif akan diperbarui oleh telemetri berikutnya.</p>
-    </article>
-    <article class="card">
-      <h2>Parameter PID</h2>
-      <div class="formgrid">
-        <div class="field"><label for="kp">Kp (0–999)</label><input id="kp" type="number" min="0" max="999" step="0.01" value="1"></div>
-        <div class="field"><label for="ki">Ki (0–999)</label><input id="ki" type="number" min="0" max="999" step="0.01" value="0"></div>
-        <div class="field"><label for="kd">Kd (0–999)</label><input id="kd" type="number" min="0" max="999" step="0.01" value="0"></div>
-        <div class="field"><label for="ts">Ts (20–9999 ms)</label><input id="ts" type="number" min="20" max="9999" step="1" value="500"></div>
-        <button id="setPid" class="btn secondary full" disabled>Kirim parameter PID</button>
-      </div>
-      <p class="note">Batas validasi mengikuti <code>iotApplyCommand()</code> di <code>IoT.h</code>. Parameter akan disimpan oleh firmware melalui <code>requestSave()</code>.</p>
-    </article>
-  </section>
-
-  <section class="grid section">
-    <article class="card"><div class="label">Kp</div><div class="metric" id="vKp">—</div></article>
-    <article class="card"><div class="label">Ki</div><div class="metric" id="vKi">—</div></article>
-    <article class="card"><div class="label">Kd</div><div class="metric" id="vKd">—</div></article>
-    <article class="card"><div class="label">Sampling time</div><div class="metric"><span id="vTs">—</span> <span class="unit">ms</span></div></article>
-  </section>
-
-  <section class="two section">
-    <article class="card"><h2>Koneksi dan telemetri</h2><div class="statusline">WebSocket telemetri: <b id="teleStatus">Terputus</b><br>WebSocket perintah: <b id="cmdStatus">Terputus</b><br>RSSI ESP32: <b><span id="rssi">—</span> dBm</b><br>Uptime ESP32: <b><span id="uptime">—</span> s</b><br>Nomor telemetri: <b id="seq">—</b></div><div class="bar"><span id="tempBar"></span></div></article>
-    <article class="card"><h2>Log komunikasi</h2><div id="log" class="log" aria-live="polite">Dashboard siap. Masukkan passkey lalu tekan Hubungkan.</div><button id="clearLog" class="btn secondary section">Bersihkan log</button></article>
-  </section>
-  <section class="card warn section"><strong>Catatan keselamatan</strong><p class="note">Gunakan ON/OFF hanya ketika rangkaian pemanas sudah dirakit dan diuji dengan aman. Jangan tinggalkan pemanas tanpa pengawasan. Dashboard tidak menggantikan proteksi suhu berlebih atau pemutus daya fisik.</p></section>
-  <p class="footer">Dashboard statis untuk GitHub Pages · Protokol pesan mengikuti IoT.h · Nilai kosong berarti belum ada telemetri masuk.</p>
+<nav class="tabs" aria-label="Navigasi dashboard">
+<button class="tab active" data-tab="monitor">Monitor</button><button class="tab" data-tab="koneksi">Koneksi</button><button class="tab" data-tab="kendali">Kendali</button><button class="tab" data-tab="grafik">Grafik & log</button>
+</nav>
+<div class="page active" data-page="monitor"><section class="grid section">
+<article class="card"><div class="label">Suhu aktual · LM35</div><div class="metric"><span id="suhu">—</span> <span class="unit">°C</span></div><div class="hint">Data telemetri terakhir</div></article>
+<article class="card"><div class="label">Setpoint alat</div><div class="metric"><span id="sp">—</span> <span class="unit">°C</span></div><div class="hint">Target suhu dari ESP32</div></article>
+<article class="card"><div class="label">Error</div><div class="metric"><span id="err">—</span> <span class="unit">°C</span></div><div class="hint">Nilai error dari firmware</div></article>
+<article class="card"><div class="label">Output PID</div><div class="metric"><span id="out">—</span></div><div class="hint">Keluaran kendali dari firmware</div><div class="bar"><span id="outBar"></span></div></article>
+</section><section class="two section"><article class="card"><h2>Kendali pemanas</h2><div class="row"><button id="powerOn" class="btn green" disabled>Nyalakan pemanas</button><button id="powerOff" class="btn red" disabled>Matikan pemanas</button></div><div class="statusline section">Status pemanas: <span id="powerStatus" class="state">Belum ada data</span><br>Telemetri terakhir: <b id="lastSeen">—</b></div><p class="note">Gunakan tombol hanya saat perangkat dan proteksi suhu telah diperiksa. Dashboard bukan pengganti pemutus daya fisik.</p></article></section></div><div class="page" data-page="koneksi"><section class="card">
+<h2>Koneksi broker IoT</h2>
+<div class="formgrid">
+<div class="field"><label for="host">Broker host</label><input id="host" value="iotku.org" autocomplete="off"></div>
+<div class="field"><label for="port">Port WSS</label><input id="port" type="number" value="443" min="1" max="65535"></div>
+<div class="field"><label for="passkey">Passkey broker</label><input id="passkey" type="password" placeholder="Masukkan passkey" autocomplete="new-password"></div>
+<div class="field"><label for="deviceNo">Nomor urut perintah</label><input id="deviceNo" type="number" value="1" min="1" step="1"></div>
+<div class="row full"><button id="connectBtn" class="btn primary">Hubungkan</button><button id="disconnectBtn" class="btn secondary" disabled>Putuskan koneksi</button></div>
+</div>
+<p class="note">ID telemetri <b>00848</b> · ID perintah <b>00849</b>. Passkey hanya digunakan saat koneksi dan tidak disimpan ke file. Pastikan broker mendukung WebSocket Secure (WSS).</p>
+</section><article class="card"><h2>Status koneksi dan alat</h2><div class="statusline">WebSocket telemetri: <b id="teleStatus">Terputus</b><br>WebSocket perintah: <b id="cmdStatus">Terputus</b><br>RSSI ESP32: <b><span id="rssi">—</span> dBm</b><br>Uptime ESP32: <b><span id="uptime">—</span> s</b><br>Nomor telemetri: <b id="seq">—</b></div></article></div><div class="page" data-page="kendali"><section class="two section">
+<article class="card"><h2>Parameter kendali</h2>
+<div class="formgrid">
+<div class="field"><label for="setpoint">Setpoint (30–99 °C)</label><input id="setpoint" type="number" min="30" max="99" step=".1" value="50"></div>
+<div class="field"><label for="ts">Ts (20–9999 ms)</label><input id="ts" type="number" min="20" max="9999" step="1" value="500"></div>
+<div class="field"><label for="kp">Kp (0–999)</label><input id="kp" type="number" min="0" max="999" step=".01" value="1"></div>
+<div class="field"><label for="ki">Ki (0–999)</label><input id="ki" type="number" min="0" max="999" step=".01" value="0"></div>
+<div class="field"><label for="kd">Kd (0–999)</label><input id="kd" type="number" min="0" max="999" step=".01" value="0"></div>
+<div class="field"><label>Sinkronisasi parameter</label><div id="paramState" class="mini">Menunggu telemetri</div></div>
+<div class="row full"><button id="setSp" class="btn primary" disabled>Kirim setpoint</button><button id="setPid" class="btn secondary" disabled>Kirim parameter PID</button></div>
+<div class="row full"><button id="cancelEdits" class="btn soft">Batalkan edit lokal / ambil nilai alat</button></div>
+</div>
+<div id="pendingNote" class="pending" hidden></div>
+<p class="note">Pencegahan tertimpa telemetri: saat kolom sedang diedit, nilainya tidak diganti oleh data masuk. Setelah dikirim, nilai lokal tetap ditampilkan sampai telemetri mengonfirmasi nilai yang sama. Jika alat menolak perintah atau tidak mengonfirmasi, tekan “Batalkan edit lokal / ambil nilai alat” untuk mengambil nilai terakhir dari telemetri.</p>
+</article>
+<article class="card"><h2>Parameter aktual dari alat</h2><div class="three">
+<div class="mini"><span class="label">Kp</span><b id="vKp">—</b></div><div class="mini"><span class="label">Ki</span><b id="vKi">—</b></div><div class="mini"><span class="label">Kd</span><b id="vKd">—</b></div>
+</div><div class="mini section"><span class="label">Sampling time (Ts)</span><b><span id="vTs">—</span> <span class="unit">ms</span></b></div>
+<div class="mini section"><span class="label">Status konfirmasi perintah</span><b id="ackStatus" style="font-size:14px">Belum ada perintah</b></div>
+<p class="note">Nilai “aktual dari alat” di bagian ini selalu mengikuti telemetri. Kolom edit di sebelah kiri dikelola terpisah supaya nilai yang sedang diubah tidak tertimpa data masuk.</p></article>
+</section></div><div class="page" data-page="grafik"><section class="two section">
+<article class="card"><h2>Grafik suhu dan setpoint</h2><div class="chartbox"><canvas id="tempChart"></canvas></div><div class="row section"><button id="clearChart" class="btn secondary">Bersihkan grafik</button><button id="exportCsv" class="btn secondary">Ekspor CSV</button></div></article>
+<article class="card"><h2>Grafik output PID</h2><div class="chartbox"><canvas id="outChart"></canvas></div><div class="statusline section">Sampel tersimpan: <b id="sampleCount">0</b></div></article>
+</section><section class="card section"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Log komunikasi</h2><button id="clearLog" class="btn secondary">Bersihkan log</button></div><div id="log" class="log section" aria-live="polite">Dashboard siap. Masukkan passkey lalu tekan Hubungkan.</div></section></div>
+<p class="footer">Dashboard web responsif · Protokol mengikuti format telemetri dan perintah IoT yang telah ditentukan · Tema putih minimalis</p>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/mqtt/dist/mqtt.min.js"></script>
 <script>
 (() => {
-  'use strict';
-  const $ = id => document.getElementById(id);
-  const TELE_ID = '00848', CMD_ID = '00849';
-  let wsTele = null, wsCmd = null, commandSeq = 1, lastTelemetryAt = 0, reconnectTimer = null;
-  const setText = (id, value) => { $(id).textContent = value; };
-  function log(message) {
-    const stamp = new Date().toLocaleTimeString();
-    const el = $('log');
-    el.textContent = `[${stamp}] ${message}\n` + el.textContent;
-    if (el.textContent.length > 9000) el.textContent = el.textContent.slice(0, 9000);
-  }
-  function overall() {
-    const connected = wsTele?.readyState === WebSocket.OPEN && wsCmd?.readyState === WebSocket.OPEN;
-    $('overall').className = 'pill ' + (connected ? 'ok' : 'bad');
-    setText('overallText', connected ? 'Terhubung' : 'Tidak terhubung penuh');
-    const enabled = connected;
-    ['powerOn','powerOff','setSp','setPid'].forEach(id => $(id).disabled = !enabled);
-    $('connectBtn').disabled = connected;
-    $('disconnectBtn').disabled = !(wsTele || wsCmd);
-  }
-  function makeUrl(id, isDevice) {
-    const host = $('host').value.trim();
-    const port = Number($('port').value);
-    const passkey = $('passkey').value;
-    if (!host || !Number.isInteger(port) || port < 1 || port > 65535 || !passkey) throw new Error('Host, port, dan passkey wajib diisi.');
-    const path = `/?idsensor=${encodeURIComponent(id)}&passkey=${encodeURIComponent(passkey)}&is_device=${isDevice ? '1' : '0'}`;
-    return `wss://${host}:${port}${path}`;
-  }
-  function disconnect() {
-    if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
-    [wsTele, wsCmd].forEach(ws => { if (ws) { try { ws.onclose = null; ws.close(); } catch (_) {} } });
-    wsTele = wsCmd = null;
-    setText('teleStatus','Terputus'); setText('cmdStatus','Terputus');
-    overall(); log('Koneksi diputus dari dashboard.');
-  }
-  function connect() {
-    disconnectSilently();
-    let teleUrl, cmdUrl;
-    try {
-      // Inversi role dari firmware: browser menerima telemetri (is_device=0)
-      // dan mengirim command ke record command (is_device=1).
-      teleUrl = makeUrl(TELE_ID, false);
-      cmdUrl = makeUrl(CMD_ID, true);
-    } catch (e) { log(e.message); return; }
-    log(`Membuka WSS telemetri ${TELE_ID} dan perintah ${CMD_ID}…`);
-    try {
-      wsTele = new WebSocket(teleUrl);
-      wsCmd = new WebSocket(cmdUrl);
-    } catch (e) { log('Gagal membuat WebSocket: ' + e.message); overall(); return; }
-    wsTele.onopen = () => { setText('teleStatus','Terhubung'); log('WSS telemetri terhubung.'); overall(); };
-    wsTele.onclose = e => { setText('teleStatus',`Terputus (${e.code})`); log(`WSS telemetri terputus (${e.code}).`); overall(); };
-    wsTele.onerror = () => { log('Kesalahan WSS telemetri; periksa URL, passkey, TLS, dan dukungan broker.'); };
-    wsTele.onmessage = ev => handleIncoming(ev.data, 'telemetri');
-    wsCmd.onopen = () => { setText('cmdStatus','Terhubung'); log('WSS perintah terhubung.'); overall(); };
-    wsCmd.onclose = e => { setText('cmdStatus',`Terputus (${e.code})`); log(`WSS perintah terputus (${e.code}).`); overall(); };
-    wsCmd.onerror = () => { log('Kesalahan WSS perintah; periksa URL, passkey, TLS, dan dukungan broker.'); };
-    wsCmd.onmessage = ev => handleIncoming(ev.data, 'perintah');
-    overall();
-  }
-  function disconnectSilently() {
-    [wsTele, wsCmd].forEach(ws => { if (ws) { try { ws.onclose = null; ws.close(); } catch (_) {} } });
-    wsTele = wsCmd = null;
-  }
-  function handleIncoming(raw, channel) {
-    let packet;
-    try { packet = JSON.parse(typeof raw === 'string' ? raw : String(raw)); }
-    catch (_) { log(`${channel}: pesan non-JSON diterima: ${String(raw).slice(0,180)}`); return; }
-    if (packet.success === false) { log(`${channel}: broker melaporkan kegagalan ${JSON.stringify(packet)}`); return; }
-    const id = String(packet.idsensor ?? '');
-    const value = String(packet.nilai ?? '');
-    if (!id || !value) { log(`${channel}: JSON tanpa idsensor/nilai.`); return; }
-    if (id === TELE_ID && value.startsWith('D#')) {
-      parseTelemetry(value);
-    } else if (id === CMD_ID && (value.startsWith('S#') || value.startsWith('N#'))) {
-      log((value.startsWith('S#') ? 'ACK diterima: ' : 'NACK/ditolak: ') + value.slice(2));
-    } else {
-      // Abaikan echo lain agar log tidak dipenuhi pesan yang tidak relevan.
-    }
-  }
-  function parseTelemetry(value) {
-    const parts = value.split(';');
-    if (parts.length < 12 || !parts[0].startsWith('D#')) { log('Format telemetri tidak sesuai IoT.h: ' + value); return; }
-    const num = parts[0].slice(2);
-    const [suhu, sp, err, out, on, kp, ki, kd, ts, rssi, uptime] = parts.slice(1,12);
-    const numeric = [suhu,sp,err,out,on,kp,ki,kd,ts,rssi,uptime].map(Number);
-    if (numeric.some(v => !Number.isFinite(v))) { log('Telemetri berisi nilai bukan angka: ' + value); return; }
-    const [t, set, error, output, power, p, i, d, sample, signal, up] = numeric;
-    setText('suhu', t.toFixed(2)); setText('sp', set.toFixed(1)); setText('err', error.toFixed(2)); setText('out', output.toFixed(1));
-    setText('powerStatus', power ? 'NYALA' : 'MATI');
-    setText('vKp', p.toFixed(2)); setText('vKi', i.toFixed(2)); setText('vKd', d.toFixed(2)); setText('vTs', String(Math.round(sample)));
-    setText('rssi', String(Math.round(signal))); setText('uptime', String(Math.round(up))); setText('seq', num);
-    $('tempBar').style.width = Math.max(0, Math.min(100, (t / 100) * 100)) + '%';
-    $('setpoint').value = set.toFixed(1); $('kp').value = p; $('ki').value = i; $('kd').value = d; $('ts').value = Math.round(sample);
-    lastTelemetryAt = Date.now(); setText('lastSeen', new Date(lastTelemetryAt).toLocaleTimeString());
-    log(`Telemetri D#${num}: suhu=${t.toFixed(2)}°C, SP=${set.toFixed(1)}°C, PWR=${power ? 1 : 0}`);
-  }
-  function sendCommand(key, value) {
-    if (!wsCmd || wsCmd.readyState !== WebSocket.OPEN) { log('Perintah gagal dikirim: WSS perintah belum terhubung.'); return; }
-    const seq = Math.max(1, Number($('deviceNo').value) || commandSeq);
-    const message = `C#${seq}:${key}=${value}`;
-    try {
-      wsCmd.send(message);
-      log('Perintah dikirim: ' + message);
-      commandSeq = seq + 1; $('deviceNo').value = commandSeq;
-    } catch (e) { log('Gagal mengirim perintah: ' + e.message); }
-  }
-  $('connectBtn').addEventListener('click', connect);
-  $('disconnectBtn').addEventListener('click', disconnect);
-  $('powerOn').addEventListener('click', () => sendCommand('PWR','1'));
-  $('powerOff').addEventListener('click', () => sendCommand('PWR','0'));
-  $('setSp').addEventListener('click', () => {
-    const v = Number($('setpoint').value);
-    if (!Number.isFinite(v) || v < 30 || v > 99) { log('Setpoint ditolak oleh validasi dashboard: masukkan 30–99 °C.'); return; }
-    sendCommand('SP', v.toFixed(1));
-  });
-  $('setPid').addEventListener('click', () => {
-    const kp=Number($('kp').value), ki=Number($('ki').value), kd=Number($('kd').value), ts=Number($('ts').value);
-    if (![kp,ki,kd].every(v => Number.isFinite(v) && v >= 0 && v <= 999) || !Number.isFinite(ts) || ts < 20 || ts > 9999) {
-      log('Parameter PID tidak valid. Kp/Ki/Kd 0–999 dan Ts 20–9999 ms.'); return;
-    }
-    sendCommand('PID', `${kp},${ki},${kd},${Math.round(ts)}`);
-  });
-  $('clearLog').addEventListener('click', () => setText('log','Log dibersihkan.'));
-  setInterval(() => {
-    if (lastTelemetryAt && Date.now() - lastTelemetryAt > 7000) {
-      setText('lastSeen', 'data usang (>7 detik)');
-    }
-  }, 1000);
-  window.addEventListener('beforeunload', disconnectSilently);
+'use strict';
+const $ = id => document.getElementById(id);
+const TELE_ID='00848', CMD_ID='00849';
+let wsTele=null, wsCmd=null, commandSeq=1, lastTelemetryAt=0, samples=[], latestDevice=null;
+const fieldIds=['setpoint','ts','kp','ki','kd'];
+const editing=new Set(), pending={};
+let chartsReady=false;
+function log(msg){const el=$('log');el.textContent=`[${new Date().toLocaleTimeString()}] ${msg}\n`+el.textContent;if(el.textContent.length>12000)el.textContent=el.textContent.slice(0,12000);}
+function text(id,v){$(id).textContent=v;}
+function connected(){return wsTele?.readyState===WebSocket.OPEN && wsCmd?.readyState===WebSocket.OPEN;}
+function updateConnectionUi(){
+ const ok=connected();$('overall').className='pill '+(ok?'ok':'bad');text('overallText',ok?'Terhubung':'Belum terhubung penuh');
+ ['powerOn','powerOff','setSp','setPid'].forEach(id=>$(id).disabled=!ok);
+ $('connectBtn').disabled=ok;$('disconnectBtn').disabled=!(wsTele||wsCmd);
+}
+function makeUrl(id,isDevice){
+ const host=$('host').value.trim(),port=Number($('port').value),passkey=$('passkey').value;
+ if(!host||!Number.isInteger(port)||port<1||port>65535||!passkey)throw Error('Host, port, dan passkey wajib diisi dengan benar.');
+ return `wss://${host}:${port}/?idsensor=${encodeURIComponent(id)}&passkey=${encodeURIComponent(passkey)}&is_device=${isDevice?'1':'0'}`;
+}
+function disconnect(silent=false){
+ [wsTele,wsCmd].forEach(ws=>{if(ws){try{ws.onclose=null;ws.close()}catch(_){}}});
+ wsTele=wsCmd=null;text('teleStatus','Terputus');text('cmdStatus','Terputus');updateConnectionUi();if(!silent)log('Koneksi diputus dari dashboard.');
+}
+function connect(){
+ disconnect(true);let u1,u2;
+ try{u1=makeUrl(TELE_ID,false);u2=makeUrl(CMD_ID,true)}catch(e){log(e.message);return}
+ log(`Membuka WSS telemetri ${TELE_ID} dan perintah ${CMD_ID}…`);
+ try{wsTele=new WebSocket(u1);wsCmd=new WebSocket(u2)}catch(e){log('Gagal membuka koneksi: '+e.message);updateConnectionUi();return}
+ wsTele.onopen=()=>{text('teleStatus','Terhubung');log('WSS telemetri terhubung.');updateConnectionUi()};
+ wsTele.onclose=e=>{text('teleStatus',`Terputus (${e.code})`);log(`WSS telemetri terputus (${e.code}).`);updateConnectionUi()};
+ wsTele.onerror=()=>log('Kesalahan WSS telemetri. Periksa host, port, passkey, TLS, dan dukungan broker.');
+ wsTele.onmessage=e=>incoming(e.data,'telemetri');
+ wsCmd.onopen=()=>{text('cmdStatus','Terhubung');log('WSS perintah terhubung.');updateConnectionUi()};
+ wsCmd.onclose=e=>{text('cmdStatus',`Terputus (${e.code})`);log(`WSS perintah terputus (${e.code}).`);updateConnectionUi()};
+ wsCmd.onerror=()=>log('Kesalahan WSS perintah. Periksa konfigurasi broker.');
+ wsCmd.onmessage=e=>incoming(e.data,'perintah');updateConnectionUi();
+}
+function incoming(raw,channel){
+ let packet;try{packet=JSON.parse(typeof raw==='string'?raw:String(raw))}catch(_){log(`${channel}: pesan non-JSON: ${String(raw).slice(0,150)}`);return}
+ if(packet.success===false){log(`${channel}: broker melaporkan kegagalan ${JSON.stringify(packet)}`);return}
+ const id=String(packet.idsensor??''),value=String(packet.nilai??'');
+ if(!id||!value){log(`${channel}: JSON tanpa idsensor/nilai.`);return}
+ if(id===TELE_ID&&value.startsWith('D#'))parseTelemetry(value);
+ else if(id===CMD_ID&&(value.startsWith('S#')||value.startsWith('N#'))){
+  const good=value.startsWith('S#');text('ackStatus',(good?'ACK: ':'NACK: ')+value.slice(2));log((good?'ACK diterima: ':'NACK/ditolak: ')+value.slice(2));
+ }else if(value)log(`${channel}: respons diterima (${value.slice(0,120)})`);
+}
+function num(v){const n=Number(v);return Number.isFinite(n)?n:null}
+function closeEnough(a,b){return Number.isFinite(Number(a))&&Number.isFinite(Number(b))&&Math.abs(Number(a)-Number(b))<=Math.max(.02,Math.abs(Number(b))*.005)}
+function setDeviceParam(k,v){
+ const map={sp:'setpoint',ts:'ts',kp:'kp',ki:'ki',kd:'kd'};
+ const actualMap={sp:'sp',ts:'vTs',kp:'vKp',ki:'vKi',kd:'vKd'};
+ const precision=k==='sp'?1:k==='ts'?0:2;
+ text(actualMap[k],Number(v).toFixed(precision));
+ // Only sync an edit field if the user is not editing it.
+ if(editing.has(k))return;
+ if(Object.prototype.hasOwnProperty.call(pending,k)){
+   if(closeEnough(v,pending[k])){
+     delete pending[k];editing.delete(k);$(map[k]).value=String(k==='ts'?Math.round(v):Number(v).toFixed(precision));
+     log(`Telemetri mengonfirmasi parameter ${k.toUpperCase()}=${v}.`);
+   } else {
+     // Old telemetry must not overwrite the value just sent by the user.
+     return;
+   }
+ } else {
+   $(map[k]).value=String(k==='ts'?Math.round(v):Number(v).toFixed(precision));
+ }
+}
+function refreshParamState(){
+ const keys=Object.keys(pending),edits=[...editing];
+ if(keys.length){text('paramState',`Menunggu konfirmasi: ${keys.map(k=>k.toUpperCase()).join(', ')}`);$('pendingNote').hidden=false;$('pendingNote').textContent='Perintah sudah dikirim, tetapi telemetri belum mengonfirmasi nilai baru. Nilai edit dipertahankan dan tidak akan ditimpa telemetri lama.';}
+ else if(edits.length){text('paramState',`Edit lokal: ${edits.map(k=>k.toUpperCase()).join(', ')}`);$('pendingNote').hidden=true;}
+ else{text('paramState',latestDevice?'Sinkron dengan telemetri':'Menunggu telemetri');$('pendingNote').hidden=true;}
+}
+function parseTelemetry(value){
+ const a=value.split(';');if(a.length<12||!a[0].startsWith('D#')){log('Format telemetri tidak sesuai: '+value);return}
+ const seq=a[0].slice(2),v=a.slice(1,12).map(Number);
+ if(v.some(x=>!Number.isFinite(x))){log('Telemetri mengandung nilai bukan angka: '+value);return}
+ const [temp,sp,err,out,on,kp,ki,kd,ts,rssi,uptime]=v;
+ latestDevice={temp,sp,err,out,on,kp,ki,kd,ts,rssi,uptime,seq};
+ text('suhu',temp.toFixed(2));text('sp',sp.toFixed(1));text('err',err.toFixed(2));text('out',out.toFixed(1));
+ $('powerStatus').className='state '+(on?'on':'off');text('powerStatus',on?'NYALA':'MATI');
+ text('rssi',Math.round(rssi));text('uptime',Math.round(uptime));text('seq',seq);
+ $('outBar').style.width=Math.max(0,Math.min(100,out))+'%';
+ text('vKp',kp.toFixed(2));text('vKi',ki.toFixed(2));text('vKd',kd.toFixed(2));text('vTs',Math.round(ts));
+ setDeviceParam('sp',sp);setDeviceParam('ts',ts);setDeviceParam('kp',kp);setDeviceParam('ki',ki);setDeviceParam('kd',kd);
+ lastTelemetryAt=Date.now();text('lastSeen',new Date(lastTelemetryAt).toLocaleTimeString());
+ const label=new Date().toLocaleTimeString();samples.push({time:new Date().toISOString(),seq,temp,sp,err,out,on,kp,ki,kd,ts,rssi,uptime});if(samples.length>3000)samples.shift();text('sampleCount',samples.length);
+ addChart(label,temp,sp,out);refreshParamState();
+ log(`D#${seq}: suhu=${temp.toFixed(2)}°C, SP=${sp.toFixed(1)}°C, output=${out.toFixed(1)}, pemanas=${on?1:0}`);
+}
+function sendCommand(key,value){
+ if(!wsCmd||wsCmd.readyState!==WebSocket.OPEN){log('Perintah gagal: koneksi perintah belum terhubung.');return false}
+ const seq=Math.max(1,Math.floor(Number($('deviceNo').value)||commandSeq));
+ const msg=`C#${seq}:${key}=${value}`;
+ try{wsCmd.send(msg);log('TX '+msg);commandSeq=seq+1;$('deviceNo').value=commandSeq;text('ackStatus','Menunggu respons broker');return true}catch(e){log('Gagal mengirim: '+e.message);return false}
+}
+function markPending(k,v){pending[k]=v;editing.delete(k);refreshParamState();}
+function setpointSend(){
+ const v=num($('setpoint').value);if(v===null||v<30||v>99){log('Setpoint tidak valid: masukkan 30–99 °C.');return}
+ if(sendCommand('SP',v.toFixed(1)))markPending('sp',v);
+}
+function pidSend(){
+ const kp=num($('kp').value),ki=num($('ki').value),kd=num($('kd').value),ts=num($('ts').value);
+ if([kp,ki,kd].some(v=>v===null||v<0||v>999)||ts===null||ts<20||ts>9999){log('Parameter tidak valid. Kp/Ki/Kd: 0–999; Ts: 20–9999 ms.');return}
+ if(sendCommand('PID',`${kp},${ki},${kd},${Math.round(ts)}`)){markPending('kp',kp);markPending('ki',ki);markPending('kd',kd);markPending('ts',Math.round(ts));}
+}
+function cancelEdits(){
+ if(!latestDevice){log('Belum ada telemetri untuk mengambil nilai alat.');return}
+ Object.keys(pending).forEach(k=>delete pending[k]);editing.clear();
+ const d=latestDevice;
+ $('setpoint').value=d.sp.toFixed(1);$('ts').value=Math.round(d.ts);$('kp').value=d.kp.toFixed(2);$('ki').value=d.ki.toFixed(2);$('kd').value=d.kd.toFixed(2);
+ refreshParamState();log('Edit lokal dibatalkan; kolom parameter disamakan dengan telemetri terakhir.');
+}
+function addChart(label,temp,sp,out){
+ if(!chartsReady)return;
+ tempChart.data.labels.push(label);tempChart.data.datasets[0].data.push(temp);tempChart.data.datasets[1].data.push(sp);
+ outChart.data.labels.push(label);outChart.data.datasets[0].data.push(out);
+ while(tempChart.data.labels.length>100){tempChart.data.labels.shift();tempChart.data.datasets.forEach(d=>d.data.shift())}
+ while(outChart.data.labels.length>100){outChart.data.labels.shift();outChart.data.datasets[0].data.shift()}
+ tempChart.update('none');outChart.update('none');
+}
+const chartBase={responsive:true,maintainAspectRatio:false,animation:false,interaction:{mode:'index',intersect:false},plugins:{legend:{labels:{color:'#475467',usePointStyle:true}},tooltip:{backgroundColor:'#fff',titleColor:'#172033',bodyColor:'#344054',borderColor:'#e4e8ef',borderWidth:1}},scales:{x:{grid:{color:'#f0f2f5'},ticks:{color:'#667085',maxTicksLimit:8}},y:{grid:{color:'#edf0f4'},ticks:{color:'#667085'}}}};
+const tempChart=new Chart($('tempChart'),{type:'line',data:{labels:[],datasets:[{label:'Suhu aktual (°C)',data:[],borderColor:'#16845b',backgroundColor:'#16845b18',fill:true,pointRadius:0,tension:.25,borderWidth:2},{label:'Setpoint (°C)',data:[],borderColor:'#d97706',borderDash:[6,5],pointRadius:0,tension:0,borderWidth:2}]},options:chartBase});
+const outChart=new Chart($('outChart'),{type:'line',data:{labels:[],datasets:[{label:'Output PID',data:[],borderColor:'#2563eb',backgroundColor:'#2563eb18',fill:true,pointRadius:0,tension:.25,borderWidth:2}]},options:{...chartBase,scales:{...chartBase.scales,y:{...chartBase.scales.y,min:0,max:100}}}});
+chartsReady=true;
+$('connectBtn').addEventListener('click',connect);$('disconnectBtn').addEventListener('click',()=>disconnect());
+$('powerOn').addEventListener('click',()=>sendCommand('PWR','1'));$('powerOff').addEventListener('click',()=>sendCommand('PWR','0'));
+$('setSp').addEventListener('click',setpointSend);$('setPid').addEventListener('click',pidSend);$('cancelEdits').addEventListener('click',cancelEdits);
+const keyForId={setpoint:'sp',ts:'ts',kp:'kp',ki:'ki',kd:'kd'};
+for(const id of fieldIds){const k=keyForId[id],el=$(id);el.addEventListener('input',()=>{editing.add(k);refreshParamState()});el.addEventListener('focus',()=>{editing.add(k);refreshParamState()});el.addEventListener('blur',()=>{refreshParamState()});}
+$('clearChart').addEventListener('click',()=>{tempChart.data.labels=[];tempChart.data.datasets.forEach(d=>d.data=[]);outChart.data.labels=[];outChart.data.datasets[0].data=[];tempChart.update();outChart.update();samples=[];text('sampleCount','0');log('Grafik dan buffer ekspor dibersihkan.')});
+$('exportCsv').addEventListener('click',()=>{if(!samples.length){log('Belum ada sampel untuk diekspor.');return}const headers=Object.keys(samples[0]);const rows=[headers.join(','),...samples.map(r=>headers.map(k=>`"${String(r[k]??'').replaceAll('"','""')}"`).join(','))];const blob=new Blob([rows.join('\n')],{type:'text/csv;charset=utf-8;'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`pid-water-heater-${new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')}.csv`;a.click();URL.revokeObjectURL(url);log('CSV berhasil dibuat.')});
+$('clearLog').addEventListener('click',()=>{$('log').textContent='';log('Log dibersihkan.')});
+window.addEventListener('beforeunload',()=>disconnect(true));
+setInterval(()=>{if(lastTelemetryAt&&Date.now()-lastTelemetryAt>10000){text('overallText',connected()?'Terhubung · telemetri terlambat':'Belum terhubung penuh');}},2000);
+document.querySelectorAll('[data-tab]').forEach(btn=>btn.addEventListener('click',()=>{
+ document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b===btn));
+ document.querySelectorAll('[data-page]').forEach(page=>page.classList.toggle('active',page.dataset.page===btn.dataset.tab));
+ if(tempChart) { tempChart.resize(); outChart.resize(); }
+}));
+refreshParamState();
 })();
 </script>
-</body>
-</html>
+</body></html>
