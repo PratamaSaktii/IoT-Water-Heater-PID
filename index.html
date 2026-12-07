@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>PID Water Heater — IoT Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{color-scheme:light;--bg:#f4f6fa;--card:#fff;--text:#172033;--muted:#667085;--line:#e1e6ee;--blue:#2563eb;--green:#16845b;--red:#c2414b;--soft:#f8fafc;--shadow:0 2px 10px #17203308}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font:13px/1.35 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}main{width:min(1440px,100%);margin:auto;padding:10px 14px;display:flex;flex-direction:column;gap:9px}.top{display:flex;align-items:center;justify-content:space-between;min-height:35px}.top h1{margin:0;font-size:clamp(19px,2vw,26px);letter-spacing:-.04em}.eyebrow{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);font-weight:800}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;box-shadow:var(--shadow);min-width:0}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.metriccard{padding:10px 12px}.label{font-size:11px;color:var(--muted);font-weight:700}.metric{font-size:clamp(23px,2.6vw,32px);font-weight:800;letter-spacing:-.05em;white-space:nowrap}.unit{font-size:12px;color:var(--muted);font-weight:600}.bar{height:5px;background:#edf0f5;border-radius:99px;overflow:hidden;margin-top:5px}.bar span{display:block;height:100%;width:0;background:#2563eb;transition:width .2s}.chartcard{padding:10px 13px}.charthead,.sectionhead{display:flex;align-items:center;justify-content:space-between;gap:8px}.card h2{font-size:13px;margin:0;font-weight:800}.range{font-size:10px;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:2px 6px}.chartbox{height:clamp(145px,23vh,230px);position:relative;margin-top:3px}.chartactions{display:flex;align-items:center;justify-content:space-between;gap:8px}.lower{display:grid;grid-template-columns:1.1fr .9fr;gap:9px}.row{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.btn{border:1px solid transparent;border-radius:8px;padding:8px 10px;font:inherit;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap}.btn:disabled{opacity:.45;cursor:not-allowed}.primary{background:var(--blue);color:white}.green{background:var(--green);color:white}.red{background:var(--red);color:white}.secondary{background:white;color:#344054;border-color:#d7dde7}.soft{background:#f1f5f9;color:#344054;border-color:#e2e8f0}.formgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:9px}.field{display:flex;flex-direction:column;gap:4px;min-width:0}.field label{font-size:10px;color:var(--muted);font-weight:750}.field input{width:100%;min-width:0;background:#fff;color:var(--text);border:1px solid #d7dde7;border-radius:7px;padding:7px 8px;font:inherit;font-size:12px}.field input:focus{outline:2px solid #2563eb25;border-color:#7ba5ff}.full{grid-column:1/-1}.mini{border:1px solid var(--line);background:var(--soft);border-radius:7px;padding:6px;font-size:11px}.state{display:inline-flex;align-items:center;border-radius:99px;padding:4px 7px;font-size:10px;font-weight:800;background:#f2f4f7;color:#667085;white-space:nowrap}.state.on{background:#e8f7ef;color:#147448}.state.off{background:#fff0f0;color:#b4232f}.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 8px;border:1px solid var(--line);border-radius:99px;background:#fff;color:var(--muted);font-size:10px;font-weight:700;white-space:nowrap}.dot{width:7px;height:7px;border-radius:50%;background:#98a2b3}.pill.ok .dot{background:#16a36a}.pill.bad .dot{background:#d14343}.actuals{display:flex;flex-wrap:wrap;gap:7px 14px;color:var(--muted);font-size:10px;margin-top:8px}.actuals b{color:var(--text)}.ack{font-size:10px;color:var(--muted);text-align:center}.pending{color:#9a6700;background:#fff7e6;border:1px solid #f4d9a2;border-radius:7px;padding:6px;font-size:10px;margin-top:6px}.connectionmeta{font-size:10px;line-height:1.65;color:var(--muted);margin-top:9px}.connectionmeta b{color:var(--text)}.loghead{display:flex;align-items:center;justify-content:space-between;margin-top:9px}.log{height:72px;overflow:auto;background:#fbfcfe;border:1px solid var(--line);border-radius:7px;padding:7px;margin-top:5px;font:10px/1.45 ui-monospace,Consolas,monospace;color:#475467;white-space:pre-wrap;overflow-wrap:anywhere}.statusline{font-size:10px;color:var(--muted)}.statusline b{color:var(--text)}.footer{display:none}
+@media(max-width:760px){main{padding:7px;gap:7px}.top{min-height:28px}.metrics{gap:6px}.metriccard{padding:8px}.metric{font-size:clamp(19px,5vw,25px)}.label{font-size:10px}.lower{grid-template-columns:1fr}.chartbox{height:clamp(135px,20vh,185px)}.card{padding:10px}.formgrid{gap:6px}.btn{padding:8px 7px;font-size:10px}.connection .formgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.connectionmeta{font-size:10px}.log{height:58px}}
+@media(max-width:360px){main{padding:5px}.metrics{gap:4px}.metriccard{padding:7px 5px}.metric{font-size:18px}.unit{font-size:10px}.card{padding:8px}.chartbox{height:125px}}
+@media(min-width:761px) and (max-height:800px){main{gap:6px;padding-top:6px}.card{padding:9px}.chartbox{height:clamp(125px,20vh,180px)}.formgrid{margin-top:6px;gap:5px}.connectionmeta{margin-top:6px}.log{height:55px}.actuals{margin-top:5px}}
+
+.pill.warn .dot{background:#d97706}.alarm{background:#fff0f0;border:1px solid #f1b5b9;color:#b4232f;border-radius:8px;padding:8px 10px;font-size:12px;font-weight:700;margin-bottom:8px}.stats{font-size:10px;line-height:1.7;color:var(--muted);margin-top:6px}.stats b{color:var(--text)}.top{gap:10px}
+</style>
+</head>
+<body><main>
+<header class="top"><div><div class="eyebrow">ESP32 · WebSocket Secure · iotku.org</div><h1>PID Water Heater</h1></div><span id="devPill" class="pill bad"><span class="dot"></span><span id="devText">Alat: menunggu data</span></span></header>
+
+<section class="metrics">
+<article class="card metriccard"><div class="label">Suhu aktual</div><div class="metric"><span id="suhu">—</span><span class="unit"> °C</span></div></article>
+<article class="card metriccard"><div class="label">Setpoint</div><div class="metric"><span id="sp">—</span><span class="unit"> °C</span></div></article>
+<article class="card metriccard"><div class="label">Error</div><div class="metric"><span id="err">—</span><span class="unit"> °C</span></div></article>
+<article class="card metriccard"><div class="label">Output / dimmer</div><div class="metric"><span id="out">—</span><span class="unit"> %</span></div><div class="bar"><span id="outBar"></span></div></article>
+</section>
+<section class="card chartcard"><div class="charthead"><h2>Monitoring suhu dan dimmer</h2><span class="range">0–110</span></div><div class="chartbox"><canvas id="tempChart"></canvas></div><div class="chartactions"><span class="statusline">Sampel: <b id="sampleCount">0</b></span><div class="row"><button id="clearChart" class="btn secondary">Reset grafik</button><button id="exportCsv" class="btn secondary">Ekspor CSV</button></div></div></section>
+<section class="lower">
+<article class="card"><div class="sectionhead"><h2>Kendali pemanas</h2><span id="powerStatus" class="state">Belum ada data</span></div>
+<div id="alarmBox" class="alarm" hidden></div>
+<div class="row"><button id="powerOn" class="btn green" disabled>NYALAKAN</button><button id="powerOff" class="btn red" disabled>MATIKAN</button></div><div class="formgrid params">
+<div class="field"><label for="setpoint">Setpoint °C</label><input id="setpoint" type="number" min="30" max="99" step=".1" value="50"></div>
+<div class="field"><label for="kp">Kp</label><input id="kp" type="number" min="0" max="999" step=".01" value="1"></div>
+<div class="field"><label for="ki">Ki</label><input id="ki" type="number" min="0" max="999" step=".01" value="0"></div>
+<div class="field"><label for="kd">Kd</label><input id="kd" type="number" min="0" max="999" step=".01" value="0"></div>
+<div class="field"><label for="ts">Ts (ms)</label><input id="ts" type="number" min="20" max="9999" step="1" value="500"></div>
+<div class="field"><label>Status parameter</label><div id="paramState" class="mini">Menunggu telemetri</div></div>
+<div class="row full"><button id="setSp" class="btn primary" disabled>Kirim setpoint</button><button id="setPid" class="btn secondary" disabled>Kirim PID</button></div>
+<div class="row full"><button id="cancelEdits" class="btn soft">Ambil nilai alat</button><span id="ackStatus" class="ack">—</span></div>
+</div><div id="pendingNote" class="pending" hidden></div><div class="actuals"><span>Kp <b id="vKp">—</b></span><span>Ki <b id="vKi">—</b></span><span>Kd <b id="vKd">—</b></span><span>Ts <b id="vTs">—</b> ms</span></div></article>
+<article class="card connection"><div class="sectionhead"><h2>Koneksi</h2><span id="overall" class="pill bad"><span class="dot"></span><span id="overallText">Belum terhubung</span></span></div><div class="formgrid connfields">
+<div class="field"><label for="host">Broker</label><input id="host" value="iotku.org" autocomplete="off"></div><div class="field"><label for="port">Port WSS</label><input id="port" type="number" value="443" min="1" max="65535"></div><div class="field"><label for="passkey">Passkey</label><input id="passkey" type="password" placeholder="Passkey" autocomplete="new-password"></div><div class="field"><label for="deviceNo">Nomor perintah berikutnya</label><input id="deviceNo" type="number" value="1" min="1" step="1"></div>
+<div class="row full"><button id="connectBtn" class="btn primary">Hubungkan</button><button id="disconnectBtn" class="btn secondary" disabled>Putuskan</button></div></div>
+<div class="connectionmeta">Telemetri <b>00848</b> · Perintah <b>00849</b><br>WSS telemetri: <b id="teleStatus">Terputus</b> · WSS perintah: <b id="cmdStatus">Terputus</b><br>RSSI: <b id="rssi">—</b> dBm · Uptime: <b id="uptime">—</b> s · Seq: <b id="seq">—</b><br>Data terakhir: <b id="lastSeen">—</b></div>
+<div class="stats">Telemetri (QoS 0): diterima <b id="rxCount">0</b> · hilang <b id="lostCount">0</b> (<b id="lostPct">0</b>%)<br>Perintah (QoS 1): ACK <b id="ackCount">0</b> · retry <b id="retryCount">0</b> · gagal <b id="failCount">0</b><br>Latensi ACK: terakhir <b id="latLast">—</b> ms · rata-rata <b id="latAvg">—</b> ms (n=<b id="latN">0</b>)<br><span id="latList">—</span></div>
+<div class="loghead"><b>Log komunikasi</b><div class="row"><button id="resetStats" class="btn secondary">Reset statistik</button><button id="clearLog" class="btn secondary">Bersihkan</button></div></div><div id="log" class="log" aria-live="polite">Dashboard siap.</div></article>
+</section>
+</main>
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const TELE_ID = '00848', CMD_ID = '00849';
+const IS_DEVICE_TELE = false, IS_DEVICE_CMD = true; // dashboard: pembaca telemetri, penulis perintah
+const STALE_MS = 4000;                 // telemetri tiap 1 detik -> >4 detik tanpa data = alat offline
+const ACK_TIMEOUT_MS = 3000, MAX_RETRY = 3;
+const RECONNECT_MIN = 1000, RECONNECT_MAX = 15000;
+const now = () => performance.now();
+
+const socks = { tele: null, cmd: null }, retryTimer = { tele: null, cmd: null }, backoff = { tele: RECONNECT_MIN, cmd: RECONNECT_MIN };
+let wantConnected = false;
+let commandSeq = (Math.floor(Date.now() / 1000) % 100000) + 1; // tidak bentrok setelah halaman dimuat ulang
+let lastTelemetryAt = 0, samples = [], latestDevice = null, deviceOnline = null, offlineSince = 0;
+let cmd = null;                         // perintah yang menunggu ACK (QoS 1)
+let lastSeq = null, rxTotal = 0, lostTotal = 0, ackTotal = 0, retryTotal = 0, failTotal = 0, latencies = [];
+const fieldIds = ['setpoint', 'ts', 'kp', 'ki', 'kd'];
+const editing = new Set(), pending = {};
+let chartsReady = false;
+
+function log(msg) { const el = $('log'); el.textContent = `[${new Date().toLocaleTimeString()}] ${msg}\n` + el.textContent; if (el.textContent.length > 12000) el.textContent = el.textContent.slice(0, 12000); }
+function text(id, v) { $(id).textContent = v; }
+function wsOpen(k) { return socks[k] && socks[k].readyState === WebSocket.OPEN; }
+function connected() { return wsOpen('tele') && wsOpen('cmd'); }
+
+function updateConnectionUi() {
+  const ok = connected();
+  $('overall').className = 'pill ' + (ok ? 'ok' : wantConnected ? 'warn' : 'bad');
+  text('overallText', ok ? 'Terhubung' : wantConnected ? 'Menyambung…' : 'Belum terhubung');
+  ['powerOn', 'powerOff', 'setSp', 'setPid'].forEach(id => $(id).disabled = !wsOpen('cmd'));
+  $('connectBtn').disabled = wantConnected; $('disconnectBtn').disabled = !wantConnected;
+}
+
+function makeUrl(id, isDevice) {
+  const host = $('host').value.trim(), port = Number($('port').value), passkey = $('passkey').value;
+  if (!host || !Number.isInteger(port) || port < 1 || port > 65535 || !passkey) throw Error('Host, port, dan passkey wajib diisi dengan benar.');
+  return `wss://${host}:${port}/?idsensor=${encodeURIComponent(id)}&passkey=${encodeURIComponent(passkey)}&is_device=${isDevice ? '1' : '0'}`;
+}
+
+function scheduleReconnect(kind) {
+  if (!wantConnected || retryTimer[kind]) return;
+  const wait = backoff[kind]; backoff[kind] = Math.min(backoff[kind] * 2, RECONNECT_MAX);
+  log(`Menyambung ulang ${kind === 'tele' ? 'telemetri' : 'perintah'} dalam ${Math.round(wait / 1000)} detik…`);
+  retryTimer[kind] = setTimeout(() => { retryTimer[kind] = null; openSocket(kind); }, wait);
+}
+
+function openSocket(kind) {
+  if (!wantConnected) return;
+  const isTele = kind === 'tele', label = isTele ? 'telemetri' : 'perintah', statusId = isTele ? 'teleStatus' : 'cmdStatus';
+  let url; try { url = makeUrl(isTele ? TELE_ID : CMD_ID, isTele ? IS_DEVICE_TELE : IS_DEVICE_CMD); } catch (e) { log(e.message); wantConnected = false; updateConnectionUi(); return; }
+  let ws; try { ws = new WebSocket(url); } catch (e) { log('Gagal membuka koneksi: ' + e.message); scheduleReconnect(kind); return; }
+  socks[kind] = ws;
+  ws.onopen = () => { backoff[kind] = RECONNECT_MIN; text(statusId, 'Terhubung'); log(`WSS ${label} terhubung.`); updateConnectionUi(); };
+  ws.onclose = e => { if (socks[kind] !== ws) return; text(statusId, `Terputus (${e.code})`); log(`WSS ${label} terputus (${e.code}).`); updateConnectionUi(); scheduleReconnect(kind); };
+  ws.onerror = () => log(`Kesalahan WSS ${label}. Periksa host, port, passkey, dan koneksi internet.`);
+  ws.onmessage = e => incoming(e.data, label);
+}
+
+function disconnect(silent = false) {
+  wantConnected = false;
+  for (const k of ['tele', 'cmd']) { clearTimeout(retryTimer[k]); retryTimer[k] = null; const ws = socks[k]; socks[k] = null; if (ws) { try { ws.onclose = null; ws.close(); } catch (_) {} } backoff[k] = RECONNECT_MIN; }
+  cancelCommand('koneksi diputus');
+  text('teleStatus', 'Terputus'); text('cmdStatus', 'Terputus'); updateConnectionUi();
+  if (!silent) log('Koneksi diputus dari dashboard.');
+}
+
+function connect() {
+  try { makeUrl(TELE_ID, false); } catch (e) { log(e.message); return; }
+  disconnect(true); wantConnected = true;
+  log(`Membuka WSS telemetri ${TELE_ID} dan perintah ${CMD_ID}…`);
+  openSocket('tele'); openSocket('cmd'); updateConnectionUi();
+}
+
+function incoming(raw, channel) {
+  let packet; try { packet = JSON.parse(typeof raw === 'string' ? raw : String(raw)); } catch (_) { log(`${channel}: pesan non-JSON: ${String(raw).slice(0, 150)}`); return; }
+  if (packet.success === false) { log(`${channel}: broker melaporkan kegagalan ${JSON.stringify(packet)}`); return; }
+  const id = String(packet.idsensor ?? ''), value = String(packet.nilai ?? '');
+  if (!id || !value) return; // balasan {"success":true,...} dari broker
+  if (id === TELE_ID && value.startsWith('D#')) parseTelemetry(value);
+  else if (id === CMD_ID && (value.startsWith('S#') || value.startsWith('N#'))) handleAck(value);
+  else if (id === CMD_ID && value.startsWith('C#')) { /* echo perintah sendiri */ }
+  else log(`${channel}: pesan lain (${value.slice(0, 120)})`);
+}
+
+// ---------- QoS 1: perintah dengan ACK, timeout, dan retry ----------
+function clearPending(keys) { (keys || []).forEach(k => { delete pending[k]; editing.delete(k); }); }
+function cancelCommand(reason) { if (!cmd) return; log(`Perintah dibatalkan (${reason}): ${cmd.msg}`); clearPending(cmd.keys); cmd = null; refreshParamState(); }
+function sendCommand(key, value, keys = []) {
+  if (!wsOpen('cmd')) { log('Perintah gagal: koneksi perintah belum terhubung.'); return false; }
+  if (cmd) { log('Menunggu ACK perintah sebelumnya, coba lagi sebentar.'); return false; }
+  let seq = Math.floor(Number($('deviceNo').value)); if (!(seq >= 1)) seq = commandSeq;
+  const msg = `C#${seq}:${key}=${value}`;
+  try { socks.cmd.send(msg); } catch (e) { log('Gagal mengirim: ' + e.message); return false; }
+  commandSeq = seq + 1; $('deviceNo').value = commandSeq;
+  cmd = { msg, keys, tries: 0, firstSent: now(), lastSent: now() };
+  text('ackStatus', 'Menunggu ACK…'); log('TX ' + msg);
+  if (deviceOnline === false) log('Peringatan: alat sedang OFFLINE, perintah akan di-retry.');
+  return true;
+}
+function handleAck(value) {
+  const good = value[0] === 'S', body = value.slice(2);
+  if (!cmd || body !== cmd.msg) { log(`${good ? 'ACK' : 'NACK'} tidak cocok dengan perintah aktif (diabaikan): ${body}`); return; }
+  const ms = Math.round(now() - cmd.firstSent);
+  if (good) { ackTotal++; latencies.push(ms); if (latencies.length > 50) latencies.shift(); text('ackStatus', `ACK · ${ms} ms${cmd.tries ? ` · retry ${cmd.tries}` : ''}`); log(`ACK ${body} · ${ms} ms · retry ${cmd.tries}`); }
+  else { clearPending(cmd.keys); text('ackStatus', 'NACK · ditolak alat'); log(`NACK (ditolak alat): ${body}`); }
+  cmd = null; refreshStats(); refreshParamState();
+}
+setInterval(() => {
+  if (!cmd || now() - cmd.lastSent < ACK_TIMEOUT_MS) return;
+  if (cmd.tries < MAX_RETRY) {
+    cmd.tries++; cmd.lastSent = now(); retryTotal++;
+    try { socks.cmd.send(cmd.msg); } catch (e) { log('Retry gagal terkirim: ' + e.message); }
+    text('ackStatus', `Retry ${cmd.tries}/${MAX_RETRY}…`); log(`Retry ${cmd.tries}/${MAX_RETRY}: ${cmd.msg}`);
+  } else {
+    failTotal++; log(`GAGAL: tidak ada ACK setelah ${MAX_RETRY} retry — ${cmd.msg}`); text('ackStatus', 'GAGAL · alat tidak merespons');
+    clearPending(cmd.keys); cmd = null; refreshParamState();
+  }
+  refreshStats();
+}, 250);
+
+// ---------- statistik ----------
+function refreshStats() {
+  text('rxCount', rxTotal); text('lostCount', lostTotal); text('lostPct', rxTotal + lostTotal ? (100 * lostTotal / (rxTotal + lostTotal)).toFixed(1) : '0');
+  text('ackCount', ackTotal); text('retryCount', retryTotal); text('failCount', failTotal);
+  const n = latencies.length; text('latN', n);
+  text('latLast', n ? latencies[n - 1] : '—'); text('latAvg', n ? Math.round(latencies.reduce((a, b) => a + b, 0) / n) : '—');
+  text('latList', n ? 'Terakhir: ' + latencies.slice(-5).reverse().map(v => v + ' ms').join(' · ') : '—');
+}
+function resetStats() { lastSeq = null; rxTotal = lostTotal = ackTotal = retryTotal = failTotal = 0; latencies = []; refreshStats(); log('Statistik direset.'); }
+
+// ---------- telemetri ----------
+function num(v) { const n = Number(v); return Number.isFinite(n) ? n : null; }
+function closeEnough(a, b) { return Number.isFinite(Number(a)) && Number.isFinite(Number(b)) && Math.abs(Number(a) - Number(b)) <= Math.max(.02, Math.abs(Number(b)) * .005); }
+function setDeviceParam(k, v) {
+  const map = { sp: 'setpoint', ts: 'ts', kp: 'kp', ki: 'ki', kd: 'kd' };
+  const actualMap = { sp: 'sp', ts: 'vTs', kp: 'vKp', ki: 'vKi', kd: 'vKd' };
+  const precision = k === 'sp' ? 1 : k === 'ts' ? 0 : 2;
+  text(actualMap[k], Number(v).toFixed(precision));
+  if (editing.has(k)) return; // jangan menimpa kolom yang sedang diedit
+  if (Object.prototype.hasOwnProperty.call(pending, k)) {
+    if (closeEnough(v, pending[k])) { delete pending[k]; $(map[k]).value = String(k === 'ts' ? Math.round(v) : Number(v).toFixed(precision)); log(`Telemetri mengonfirmasi parameter ${k.toUpperCase()}=${v}.`); }
+    else return; // telemetri lama tidak boleh menimpa nilai yang baru dikirim
+  } else { $(map[k]).value = String(k === 'ts' ? Math.round(v) : Number(v).toFixed(precision)); }
+}
+function refreshParamState() {
+  const keys = Object.keys(pending), edits = [...editing];
+  if (keys.length) { text('paramState', `Menunggu konfirmasi: ${keys.map(k => k.toUpperCase()).join(', ')}`); $('pendingNote').hidden = false; $('pendingNote').textContent = 'Perintah sudah dikirim, tetapi telemetri belum mengonfirmasi nilai baru. Nilai edit dipertahankan dan tidak akan ditimpa telemetri lama.'; }
+  else if (edits.length) { text('paramState', `Edit lokal: ${edits.map(k => k.toUpperCase()).join(', ')}`); $('pendingNote').hidden = true; }
+  else { text('paramState', latestDevice ? 'Sinkron dengan telemetri' : 'Menunggu telemetri'); $('pendingNote').hidden = true; }
+}
+const ALARM_TEXT = { 1: 'ALARM: sensor LM35 tidak terbaca — pemanas dimatikan otomatis oleh alat.', 2: 'ALARM: suhu berlebih (≥ 100 °C) — pemanas dimatikan otomatis oleh alat.' };
+function trackSeq(seqNum) {
+  if (lastSeq !== null) {
+    if (seqNum > lastSeq + 1) { const n = seqNum - lastSeq - 1; lostTotal += n; log(`Celah nomor: D#${lastSeq + 1}–D#${seqNum - 1} hilang (${n} data).`); }
+    else if (seqNum <= lastSeq) log(`Nomor urut turun (D#${seqNum} setelah D#${lastSeq}): alat restart, baseline direset.`);
+  }
+  lastSeq = seqNum; rxTotal++; refreshStats();
+}
+function parseTelemetry(value) {
+  const a = value.split(';'); if (a.length < 12 || !a[0].startsWith('D#')) { log('Format telemetri tidak sesuai: ' + value); return; }
+  const seqNum = Number(a[0].slice(2)), v = a.slice(1, 12).map(Number);
+  if (!Number.isInteger(seqNum) || v.some(x => !Number.isFinite(x))) { log('Telemetri mengandung nilai bukan angka: ' + value); return; }
+  let alarm = a.length >= 13 ? Number(a[12]) : 0; if (!Number.isFinite(alarm)) alarm = 0;
+  const [temp, sp, err, out, on, kp, ki, kd, ts, rssi, uptime] = v, seq = String(seqNum);
+  latestDevice = { temp, sp, err, out, on, kp, ki, kd, ts, rssi, uptime, seq, alarm };
+  trackSeq(seqNum);
+  text('suhu', temp.toFixed(2)); text('sp', sp.toFixed(1)); text('err', err.toFixed(2)); text('out', out.toFixed(1));
+  $('powerStatus').className = 'state ' + (alarm ? 'off' : on ? 'on' : 'off'); text('powerStatus', alarm ? 'ALARM' : on ? 'NYALA' : 'MATI');
+  const box = $('alarmBox'); if (alarm) { box.hidden = false; box.textContent = ALARM_TEXT[alarm] || `ALARM kode ${alarm}`; } else box.hidden = true;
+  text('rssi', Math.round(rssi)); text('uptime', Math.round(uptime)); text('seq', seq);
+  $('outBar').style.width = Math.max(0, Math.min(100, out)) + '%';
+  text('vKp', kp.toFixed(2)); text('vKi', ki.toFixed(2)); text('vKd', kd.toFixed(2)); text('vTs', Math.round(ts));
+  setDeviceParam('sp', sp); setDeviceParam('ts', ts); setDeviceParam('kp', kp); setDeviceParam('ki', ki); setDeviceParam('kd', kd);
+  lastTelemetryAt = Date.now(); text('lastSeen', new Date(lastTelemetryAt).toLocaleTimeString());
+  updateDeviceState();
+  const label = new Date().toLocaleTimeString(); samples.push({ time: new Date().toISOString(), seq, temp, sp, err, out, on, kp, ki, kd, ts, rssi, uptime, alarm }); if (samples.length > 3000) samples.shift(); text('sampleCount', samples.length);
+  addChart(label, temp, sp, out); refreshParamState();
+  log(`D#${seq}: suhu=${temp.toFixed(2)}°C, SP=${sp.toFixed(1)}°C, output=${out.toFixed(1)}, pemanas=${on ? 1 : 0}${alarm ? ', ALARM=' + alarm : ''}`);
+}
+function updateDeviceState() {
+  const pill = $('devPill');
+  if (!lastTelemetryAt) { pill.className = 'pill bad'; text('devText', 'Alat: menunggu data'); return; }
+  const age = Date.now() - lastTelemetryAt, online = age <= STALE_MS;
+  if (online !== deviceOnline) {
+    if (online && deviceOnline === false) log(`Alat ONLINE kembali setelah ${Math.round((Date.now() - offlineSince) / 1000)} detik tanpa data.`);
+    if (!online) { offlineSince = lastTelemetryAt; log(`Alat OFFLINE: tidak ada telemetri > ${STALE_MS / 1000} detik.`); }
+    deviceOnline = online;
+  }
+  pill.className = 'pill ' + (online ? 'ok' : 'bad');
+  text('devText', online ? 'Alat ONLINE' : `Alat OFFLINE (${Math.round(age / 1000)} dtk)`);
+}
+setInterval(updateDeviceState, 1000);
+
+function markPending(k, v) { pending[k] = v; editing.delete(k); refreshParamState(); }
+function setpointSend() {
+  const v = num($('setpoint').value); if (v === null || v < 30 || v > 99) { log('Setpoint tidak valid: masukkan 30–99 °C.'); return; }
+  if (sendCommand('SP', v.toFixed(1), ['sp'])) markPending('sp', v);
+}
+function pidSend() {
+  const kp = num($('kp').value), ki = num($('ki').value), kd = num($('kd').value), ts = num($('ts').value);
+  if ([kp, ki, kd].some(v => v === null || v < 0 || v > 999) || ts === null || ts < 20 || ts > 9999) { log('Parameter tidak valid. Kp/Ki/Kd: 0–999; Ts: 20–9999 ms.'); return; }
+  if (sendCommand('PID', `${kp},${ki},${kd},${Math.round(ts)}`, ['kp', 'ki', 'kd', 'ts'])) { markPending('kp', kp); markPending('ki', ki); markPending('kd', kd); markPending('ts', Math.round(ts)); }
+}
+function cancelEdits() {
+  if (!latestDevice) { log('Belum ada telemetri untuk mengambil nilai alat.'); return; }
+  Object.keys(pending).forEach(k => delete pending[k]); editing.clear();
+  const d = latestDevice;
+  $('setpoint').value = d.sp.toFixed(1); $('ts').value = Math.round(d.ts); $('kp').value = d.kp.toFixed(2); $('ki').value = d.ki.toFixed(2); $('kd').value = d.kd.toFixed(2);
+  refreshParamState(); log('Edit lokal dibatalkan; kolom parameter disamakan dengan telemetri terakhir.');
+}
+function addChart(label, temp, sp, out) {
+  if (!chartsReady) return;
+  tempChart.data.labels.push(label); tempChart.data.datasets[0].data.push(temp); tempChart.data.datasets[1].data.push(sp); tempChart.data.datasets[2].data.push(out);
+  while (tempChart.data.labels.length > 100) { tempChart.data.labels.shift(); tempChart.data.datasets.forEach(d => d.data.shift()); }
+  tempChart.update('none');
+}
+const chartBase = { responsive: true, maintainAspectRatio: false, animation: false, interaction: { mode: 'index', intersect: false }, plugins: { legend: { labels: { color: '#475467', usePointStyle: true } }, tooltip: { backgroundColor: '#fff', titleColor: '#172033', bodyColor: '#344054', borderColor: '#e4e8ef', borderWidth: 1 } }, scales: { x: { grid: { color: '#f0f2f5' }, ticks: { color: '#667085', maxTicksLimit: 8 } }, y: { grid: { color: '#edf0f4' }, ticks: { color: '#667085' } } } };
+const tempChart = new Chart($('tempChart'), { type: 'line', data: { labels: [], datasets: [{ label: 'Suhu aktual (°C)', data: [], borderColor: '#16845b', backgroundColor: '#16845b18', fill: false, pointRadius: 0, tension: .2, borderWidth: 2 }, { label: 'Setpoint (°C)', data: [], borderColor: '#d97706', borderDash: [5, 4], pointRadius: 0, tension: 0, borderWidth: 2 }, { label: 'Dimmer / output (%)', data: [], borderColor: '#2563eb', pointRadius: 0, tension: .2, borderWidth: 2 }] }, options: { ...chartBase, scales: { ...chartBase.scales, y: { ...chartBase.scales.y, min: 0, max: 110, title: { display: true, text: 'Suhu (°C) / Dimmer (%)', color: '#667085' } } } } });
+chartsReady = true;
+
+$('connectBtn').addEventListener('click', connect); $('disconnectBtn').addEventListener('click', () => disconnect());
+$('powerOn').addEventListener('click', () => sendCommand('PWR', '1')); $('powerOff').addEventListener('click', () => sendCommand('PWR', '0'));
+$('setSp').addEventListener('click', setpointSend); $('setPid').addEventListener('click', pidSend); $('cancelEdits').addEventListener('click', cancelEdits);
+const keyForId = { setpoint: 'sp', ts: 'ts', kp: 'kp', ki: 'ki', kd: 'kd' };
+for (const id of fieldIds) { const k = keyForId[id], el = $(id); el.addEventListener('input', () => { editing.add(k); refreshParamState(); }); el.addEventListener('focus', () => { editing.add(k); refreshParamState(); }); el.addEventListener('blur', () => { refreshParamState(); }); }
+$('clearChart').addEventListener('click', () => { tempChart.data.labels = []; tempChart.data.datasets.forEach(d => d.data = []); tempChart.update(); samples = []; text('sampleCount', '0'); log('Grafik dan buffer ekspor dibersihkan.'); });
+$('exportCsv').addEventListener('click', () => { if (!samples.length) { log('Belum ada sampel untuk diekspor.'); return; } const headers = Object.keys(samples[0]); const rows = [headers.join(','), ...samples.map(r => headers.map(k => `"${String(r[k] ?? '').replaceAll('"', '""')}"`).join(','))]; const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `pid-water-heater-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.csv`; a.click(); URL.revokeObjectURL(url); log('CSV berhasil dibuat.'); });
+$('clearLog').addEventListener('click', () => { $('log').textContent = ''; log('Log dibersihkan.'); });
+$('resetStats').addEventListener('click', resetStats);
+window.addEventListener('beforeunload', () => disconnect(true));
+$('deviceNo').value = commandSeq;
+refreshStats(); refreshParamState();
+})();
+</script>
+</body></html>
